@@ -381,6 +381,8 @@ Les tags de version sont créés uniquement lorsque les livrables correspondants
 
 ## 👨‍💻 11. Équipe du projet
 
+**Filiere :** RT4/1
+
 Projet réalisé par :
 
 | Membre                | Rôle               |
@@ -388,6 +390,8 @@ Projet réalisé par :
 | **EL JENZRI Yassine** | Membre de l'équipe |
 | **LAMOUCHI Seif**     | Membre de l'équipe |
 | **KHLIF Iheb**        | Membre de l'équipe |
+| **Moussa Raslen**     | Membre de l'équipe |
+| **Lakhdhar Dhiya**    | Membre de l'équipe |
 
 **Encadrante :** Mme Hajer TAKTAK
 
