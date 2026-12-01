@@ -9,9 +9,11 @@ import { AvailabilityModule } from './availability/availability.module.js';
 import { AppointmentsModule } from './appointments/appointments.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
   imports: [
+    DatabaseModule,
     AuthModule,
     UsersModule,
     PatientsModule,

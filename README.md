@@ -277,7 +277,6 @@ Install the following:
 
 - Node.js (LTS version compatible with the selected Angular and NestJS versions).
 - npm.
-- Angular CLI.
 - MySQL Server.
 - MySQL Workbench (optional).
 - Git.
@@ -290,11 +289,24 @@ cd MediRendez-vous
 git checkout dev
 ```
 
-### 2. Database configuration
+### 2. Configure MySQL
 
-The current Angular and NestJS projects are framework scaffolds. TypeORM, MySQL, migrations, and the backend environment template have not been added yet. Database setup instructions will be added with the database phase; do not create or commit credentials in this repository.
+Create the development database and a local application account. Replace the placeholder password with a private local value:
 
-### 3. Install dependencies
+```sql
+CREATE DATABASE medirdv
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'medirdv_app'@'127.0.0.1' IDENTIFIED BY 'replace_with_a_local_password';
+GRANT ALL PRIVILEGES ON medirdv.* TO 'medirdv_app'@'127.0.0.1';
+```
+
+### 3. Configure environment variables
+
+Copy `backend/.env.example` to `backend/.env` and set local values, including a `SEED_PASSWORD` of at least 12 characters. The `.env` file is ignored by Git; never commit real credentials.
+
+### 4. Install dependencies
 
 Install each application's locked dependencies from its own directory:
 
@@ -306,7 +318,24 @@ cd ../frontend
 npm ci
 ```
 
-### 4. Start the applications
+### 5. Run database migrations and seed data
+
+Run these commands from `backend/` after MySQL is running and `backend/.env` is configured:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+Migrations are explicit; the application does not synchronize the schema automatically. The development seed is disabled when `NODE_ENV=production`.
+
+The seed creates development accounts `admin@example.test`, `doctor@example.test`, and `patient@example.test`. They use the local `SEED_PASSWORD` value.
+
+The active-appointment uniqueness constraint preserves cancelled appointments in history while preventing more than one confirmed appointment per availability. The booking service must still lock and validate the selected availability when booking is implemented.
+
+Each Availability currently represents one bookable time interval. The schema does not prevent overlapping intervals for the same doctor, so a future availability-management workflow must reject overlaps transactionally. Appointment and notification records are intended to be written in the same database transaction; notification delivery and retry processing must happen after commit so delivery failures cannot undo a booking. Retry metadata is persisted, but no delivery worker is implemented yet.
+
+### 6. Start the applications
 
 Run each command in its corresponding application directory:
 
@@ -327,7 +356,7 @@ The backend listens on port 3000 and the frontend development server on port 420
 ```text
 MediRendez-vous/
 ├── frontend/                 # Angular workspace
-├── backend/                  # NestJS app and feature-module scaffolds
+├── backend/                  # NestJS modules, TypeORM entities, migrations, and seed
 ├── docs/                     # Requirements, report, and UML diagrams
 ├── .gitignore
 └── README.md
@@ -345,10 +374,10 @@ MediRendez-vous/
 | UML diagrams | Available |
 | Angular frontend | Scaffolded with placeholder role routes; feature screens, guards, and API integration pending |
 | NestJS backend | Scaffolded with feature modules; API behavior pending |
-| MySQL / TypeORM | Not implemented |
+| MySQL / TypeORM | Entities, initial migration, and development seed implemented; local database verification pending |
 | Authentication and authorization | Not implemented |
 | Appointment workflows and notifications | Not implemented |
-| Automated tests | Scaffolding tests only; business tests pending |
+| Automated tests | Scaffold tests and database configuration tests; business and database integration tests pending |
 
 ---
 
