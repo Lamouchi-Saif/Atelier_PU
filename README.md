@@ -1,435 +1,407 @@
-# 🏥 Atelier_PU — Système de Gestion de Rendez-vous Médicaux
+# MediRendez-vous 🩺
 
-<p align="center">
+### Medical Appointment Management System
 
-**TP1 – Processus Unifié (PU)**
+MediRendez-vous is a full-stack web application designed to simplify medical appointment management by connecting patients, doctors and administrators through a centralized platform.
 
-_Conception et développement itératif d'un système de gestion de rendez-vous médicaux._
+The system provides appointment booking, availability management, appointment scheduling and user administration through a modern web interface backed by a REST API and a relational database.
 
-</p>
+This project is developed as part of an academic practical assignment at **INSAT**, following the SCRUM methodology.
 
 ---
 
-## 📌 1. Présentation du projet
+## 🎯 Project Goal
 
-Ce projet est réalisé dans le cadre du module **Processus Unifiés et Approches de Développement**, à l'Institut National des Sciences Appliquées et de Technologie (INSAT).
+Develop a complete, functional medical appointment management platform that allows:
 
-L'objectif est de mettre en pratique les principes du **Processus Unifié (PU)** à travers la conception et le développement progressif d'une application de gestion de rendez-vous médicaux.
+- Patients to search for doctors and available appointment slots.
+- Patients to book, consult and cancel appointments.
+- Doctors to manage their consultation availability.
+- Doctors to view and organize their appointment schedules.
+- The system to generate appointment-related notifications.
+- Administrators to manage users and reference data.
 
-Le système vise à faciliter la gestion des consultations médicales en permettant aux patients de consulter les disponibilités des médecins, de réserver ou d'annuler des rendez-vous, et aux médecins de gérer leurs plannings.
+The application aims to provide a simple, reliable and secure experience for all three main actors.
 
-Le projet met particulièrement l'accent sur :
+---
 
-- Le développement itératif et incrémental.
-- La modélisation des besoins à travers les cas d'utilisation.
-- La gestion précoce des risques techniques.
-- La conception d'une architecture logicielle en couches.
-- La séparation des responsabilités entre frontend, backend et base de données.
-- La vérification des fonctionnalités par des tests automatisés.
-- La gestion du développement à travers Git et GitHub.
+## 👥 Actors and Roles
 
-## 🎯 2. Objectifs du système
+| Actor | Responsibilities |
+|---|---|
+| Patient | Search doctors, view availability, book and cancel appointments. |
+| Médecin | Manage availability, view appointments and consult planning. |
+| Administrateur | Manage accounts, roles and reference data. |
+| Notification Service | Handle appointment confirmation and cancellation notifications. |
 
-Le système doit permettre de :
+Access to application features must be controlled according to the authenticated user's role.
 
-- Simplifier la prise de rendez-vous médicaux.
-- Réduire les conflits et les doubles réservations.
-- Faciliter la gestion des disponibilités des médecins.
-- Assurer la cohérence des plannings.
-- Informer les patients des confirmations et des annulations.
-- Garantir la fiabilité des opérations de réservation.
-- Proposer une interface adaptée aux patients, médecins et administrateurs.
+---
 
-## 👥 3. Acteurs du système
+## 🏗️ System Architecture
 
-| Acteur                      | Responsabilités                                                   |
-| --------------------------- | ----------------------------------------------------------------- |
-| **Patient**                 | Consulter les disponibilités, réserver et annuler un rendez-vous. |
-| **Médecin**                 | Consulter son planning et gérer ses disponibilités.               |
-| **Administrateur**          | Gérer les comptes et les informations de référence.               |
-| **Service de notification** | Transmettre les confirmations et les notifications d'annulation.  |
-
-## ⚙️ 4. Fonctionnalités — Cas d'utilisation
-
-Le périmètre fonctionnel est organisé autour de six cas d'utilisation principaux.
-
-| ID  | Cas d'utilisation            | Description                                                      |
-| --- | ---------------------------- | ---------------------------------------------------------------- |
-| UC1 | Consulter les disponibilités | Consulter les créneaux disponibles d'un médecin.                 |
-| UC2 | Réserver un rendez-vous      | Réserver un créneau disponible et recevoir une confirmation.     |
-| UC3 | Annuler un rendez-vous       | Annuler un rendez-vous existant et libérer le créneau.           |
-| UC4 | Gérer les disponibilités     | Ajouter, modifier ou supprimer des créneaux.                     |
-| UC5 | Consulter le planning        | Consulter les rendez-vous prévus sur une période.                |
-| UC6 | Envoyer une notification     | Transmettre les confirmations et les notifications d'annulation. |
-
-### 🔴 Cas d'utilisation prioritaire : UC2 — Réserver un rendez-vous
-
-La réservation constitue le cas d'utilisation prioritaire en raison de son importance métier, de son risque technique et de son impact architectural.
-
-**Risque principal : la double réservation.**
-
-Deux patients peuvent tenter de réserver simultanément le même créneau. Une simple vérification côté interface ne suffit donc pas.
-
-La solution doit garantir :
-
-- Une validation côté serveur.
-- Une vérification de disponibilité.
-- Une opération atomique de réservation.
-- Une contrainte d'unicité au niveau de la base de données.
-- Une gestion contrôlée des erreurs.
-
-Une indisponibilité du service de notification ne doit pas entraîner une deuxième réservation ni compromettre la cohérence des données. La notification doit pouvoir être réessayée indépendamment de la réservation.
-
-## 🏗️ 5. Architecture logicielle
-
-Le système adopte une architecture en couches avec une séparation entre le frontend, le backend et la couche de persistance.
-
-### 5.1 Architecture technologique
-
-La solution repose sur les technologies suivantes :
-
-| Composant            | Technologie          | Responsabilité                                  |
-| -------------------- | -------------------- | ----------------------------------------------- |
-| Frontend             | Angular + TypeScript | Interface utilisateur et interactions.          |
-| Backend              | NestJS + TypeScript  | API REST et logique métier.                     |
-| ORM                  | TypeORM              | Mapping objet-relationnel et accès aux données. |
-| Base de données      | MySQL                | Stockage persistant des données.                |
-| Tests backend        | Jest + Supertest     | Tests unitaires et d'intégration.               |
-| Documentation API    | Swagger / OpenAPI    | Documentation des endpoints REST.               |
-| Intégration continue | GitHub Actions       | Exécution automatisée des tests.                |
-
-### 5.2 Architecture globale
+MediRendez-vous follows a layered client-server architecture.
 
 ```text
-             UTILISATEURS
+                  USERS
        Patient / Médecin / Admin
                     |
                     v
-        +-------------------------+
-        |    FRONTEND ANGULAR     |
-        |-------------------------|
-        | Components              |
-        | Pages / Routing         |
-        | Angular Services        |
-        | Forms / Validation      |
-        +-------------------------+
+          FRONTEND — ANGULAR
+       Components / Pages / Services
                     |
-                    | HTTP / REST API
-                    v
-        +-------------------------+
-        |     BACKEND NESTJS      |
-        |-------------------------|
-        | Controllers             |
-        | Services métier         |
-        | Repositories            |
-        | Validation              |
-        +-------------------------+
+               HTTP / REST
                     |
                     v
-        +-------------------------+
-        |         TYPEORM         |
-        |-------------------------|
-        | Entities                |
-        | Repositories             |
-        | Transactions            |
-        | Migrations              |
-        +-------------------------+
+           BACKEND — NESTJS
                     |
+          ---------------------
+          |         |         |
+       Auth     Business   Notification
+       Module   Services    Service
+          |         |
+          |    Controllers
+          |         |
+          |      DTOs
+          |         |
+          |     TypeORM
+          |         |
+          --------- |
                     v
-        +-------------------------+
-        |          MYSQL          |
-        |-------------------------|
-        | Patients                |
-        | Médecins                |
-        | Créneaux                |
-        | Rendez-vous             |
-        | Notifications           |
-        +-------------------------+
-
-             SERVICE EXTERNE
-             DE NOTIFICATION
+               MYSQL DB
 ```
 
-### 5.3 Architecture backend en couches
-
-Le backend NestJS est organisé autour de trois couches principales :
-
-**1. Couche présentation — Controllers**
-
-- Réception des requêtes HTTP provenant du frontend Angular.
-- Validation des paramètres et des données reçues.
-- Appel des services métier.
-- Retour des réponses HTTP appropriées.
-
-Exemple : `AppointmentsController`.
-
-**2. Couche métier — Services**
-
-- Application des règles métier.
-- Vérification de la disponibilité des créneaux.
-- Gestion des réservations et des annulations.
-- Contrôle des conflits.
-- Coordination des opérations de réservation et des notifications.
-
-Exemple : `AppointmentsService`.
-
-**3. Couche d'accès aux données — Repositories**
-
-- Communication avec la base de données à travers TypeORM.
-- Lecture et écriture des rendez-vous.
-- Gestion des entités et des relations.
-- Exécution des opérations transactionnelles.
-
-Exemple : `AppointmentRepository`.
-
-### 5.4 Architecture frontend
-
-Le frontend Angular est organisé en fonctionnalités afin de séparer les composants réutilisables et les fonctionnalités métier.
-
-Les principales responsabilités sont :
-
-- **Components :** affichage des interfaces et interactions utilisateur.
-- **Services :** communication avec l'API REST NestJS.
-- **Routing :** navigation entre les différentes pages.
-- **Forms :** saisie et validation des données.
-- **Core :** services et fonctionnalités globales.
-- **Shared :** composants et éléments réutilisables.
-
-### 5.5 Gestion du risque technique : double réservation
-
-Le risque majeur est que deux patients tentent de réserver simultanément le même créneau.
-
-Une simple vérification de disponibilité dans Angular ou dans le service métier ne suffit pas.
-
-La protection doit être assurée côté backend et renforcée au niveau de MySQL.
-
-Les mécanismes prévus sont :
-
-- Vérification de disponibilité côté NestJS.
-- Utilisation de transactions avec TypeORM.
-- Contrainte d'unicité appropriée dans MySQL.
-- Gestion des conflits et des erreurs de concurrence.
-
-La vérification et l'enregistrement de la réservation doivent être réalisés de manière atomique afin d'empêcher deux patients de réserver le même créneau.
-
-## 🔄 6. Méthodologie : Processus Unifié
-
-Le développement suit les quatre phases du Processus Unifié.
-
-| Phase                          | Objectifs                                                                    | Jalon               |
-| ------------------------------ | ---------------------------------------------------------------------------- | ------------------- |
-| Étude préliminaire (Inception) | Définition de la vision, du périmètre et des acteurs.                        | `v0.0-inception`    |
-| Élaboration (Elaboration)      | Analyse des UC prioritaires, gestion des risques et architecture exécutable. | `v0.1-elaboration`  |
-| Construction (Construction)    | Implémentation des fonctionnalités, diagrammes et tests.                     | `v0.2-construction` |
-| Transition (Transition)        | Vérification finale, corrections, démonstration et livraison.                | `v1.0-release`      |
-
-### Plan des itérations
-
-Le projet est organisé en trois itérations.
-
-**Itération 1 — Socle**
-
-- UC1 : Consulter les disponibilités.
-- UC2 : Réserver un rendez-vous.
-- Mise en place du modèle de données.
-- Mise en place de l'architecture Angular / NestJS / TypeORM / MySQL.
-- Architecture de base exécutable.
-- Premier test de réservation et détection des conflits.
-
-**Itération 2 — Gestion**
-
-- UC3 : Annuler un rendez-vous.
-- UC4 : Gérer les disponibilités.
-- Implémentation des règles métier.
-- Tests unitaires et tests d'intégration.
-
-**Itération 3 — Finalisation**
-
-- UC5 : Consulter le planning.
-- UC6 : Envoyer une notification.
-- Gestion des scénarios d'erreur.
-- Revue croisée.
-- Préparation de la version de démonstration.
-
-> Les phases du Processus Unifié et les itérations sont deux notions distinctes : les itérations permettent de produire progressivement des résultats au cours des différentes phases.
-
-## 📊 7. Priorisation des cas d'utilisation
-
-Les cas d'utilisation sont évalués selon trois critères :
-
-1. **Valeur métier :** importance de la fonctionnalité pour les utilisateurs.
-2. **Risque :** probabilité et impact des problèmes techniques ou fonctionnels.
-3. **Impact architectural :** influence sur les composants, les données et les interfaces.
-
-| Priorité | Cas d'utilisation                  | Valeur métier | Risque | Impact architectural |
-| -------- | ---------------------------------- | ------------- | ------ | -------------------- |
-| 1        | UC2 – Réserver un rendez-vous      | Élevée        | Élevé  | Élevé                |
-| 2        | UC1 – Consulter les disponibilités | Élevée        | Moyen  | Moyen                |
-| 3        | UC4 – Gérer les disponibilités     | Élevée        | Moyen  | Élevé                |
-| 4        | UC6 – Envoyer une notification     | Moyenne       | Élevé  | Élevé                |
-| 5        | UC3 – Annuler un rendez-vous       | Moyenne       | Moyen  | Moyen                |
-| 6        | UC5 – Consulter le planning        | Moyenne       | Faible | Faible               |
-
-## 🧪 8. Stratégie de test
-
-La qualité du système sera vérifiée à travers plusieurs niveaux de tests.
-
-| ID  | Scénario                                   | Résultat attendu                                                   |
-| --- | ------------------------------------------ | ------------------------------------------------------------------ |
-| T1  | Réserver un créneau libre                  | Réservation créée avec succès.                                     |
-| T2  | Réserver un créneau déjà pris              | Réservation refusée, sans doublon.                                 |
-| T3  | Réserver un créneau inexistant             | Erreur contrôlée.                                                  |
-| T4  | Annuler un rendez-vous existant            | Rendez-vous annulé et créneau libéré selon les règles définies.    |
-| T5  | Indisponibilité du service de notification | Cohérence de la réservation conservée et notification réessayable. |
-
-**Types de tests prévus :**
-
-- **Tests unitaires :** validation des règles métier dans les services NestJS.
-- **Tests d'intégration :** vérification des interactions entre contrôleurs, services, repositories et base de données.
-- **Tests API :** vérification des endpoints REST avec Supertest.
-- **Tests frontend :** vérification des composants et services Angular.
-- **Tests de non-régression :** vérification des fonctionnalités existantes après modification.
-- **Intégration continue (CI) :** exécution automatisée des tests lors des changements du code.
-
-Les résultats des tests seront documentés après leur exécution réelle.
-
-## 📁 9. Organisation du dépôt
-
-Structure cible proposée :
-
-```text
-Atelier_PU/
-│
-├── README.md
-│
-├── frontend/                         # Application Angular
-│   ├── src/
-│   │   └── app/
-│   │       ├── core/
-│   │       ├── shared/
-│   │       ├── features/
-│   │       │   ├── appointments/
-│   │       │   ├── availability/
-│   │       │   ├── patients/
-│   │       │   ├── doctors/
-│   │       │   └── admin/
-│   │       └── app.routes.ts
-│   └── package.json
-│
-├── backend/                          # API NestJS
-│   ├── src/
-│   │   ├── appointments/
-│   │   │   ├── appointments.controller.ts
-│   │   │   ├── appointments.service.ts
-│   │   │   ├── appointments.module.ts
-│   │   │   └── repositories/
-│   │   ├── patients/
-│   │   ├── doctors/
-│   │   ├── availability/
-│   │   ├── notifications/
-│   │   ├── app.module.ts
-│   │   └── main.ts
-│   │
-│   ├── test/
-│   └── package.json
-│
-├── docs/
-│   ├── compte-rendu.pdf
-│   ├── use-cases.puml
-│   ├── class-diagram.puml
-│   └── sequence-reservation.puml
-│
-└── .github/
-    └── workflows/
-        └── tests.yml
-```
-
-Cette structure constitue une organisation cible. Les fichiers et dossiers seront ajoutés progressivement au cours de l'implémentation.
-
-## 🌿 10. Gestion de versions et workflow Git
-
-Le développement est organisé autour de branches fonctionnelles et de jalons.
-
-### Convention de nommage des branches
-
-Chaque cas d'utilisation dispose de sa propre branche créée à partir de `main`.
-
-```text
-main
-│
-├── feature/UC1-consulter-disponibilites
-├── feature/UC2-reserver-rendez-vous
-├── feature/UC3-annuler-rendez-vous
-├── feature/UC4-gerer-disponibilites
-├── feature/UC5-consulter-planning
-└── feature/UC6-envoyer-notification
-```
-
-### Workflow de développement
-
-1. Créer une issue GitHub correspondant au cas d'utilisation.
-2. Définir sa priorité et ses critères d'acceptation.
-3. Créer ou utiliser la branche dédiée.
-4. Développer la fonctionnalité.
-5. Ajouter et exécuter les tests correspondants.
-6. Soumettre une Pull Request.
-7. Effectuer une revue de code.
-8. Fusionner après validation.
-9. Mettre à jour les jalons du projet.
-
-Les tags de version sont créés uniquement lorsque les livrables correspondants sont réellement validés.
-
-## 👨‍💻 11. Équipe du projet
-
-**Filiere :** RT4/1
-
-Projet réalisé par :
-
-| Membre                | Rôle               |
-| --------------------- | ------------------ |
-| **EL JENZRI Yassine** | Membre de l'équipe |
-| **LAMOUCHI Seif**     | Membre de l'équipe |
-| **KHLIF Iheb**        | Membre de l'équipe |
-| **Moussa Raslen**     | Membre de l'équipe |
-| **Lakhdhar Dhiya**    | Membre de l'équipe |
-
-**Encadrante :** Mme Hajer TAKTAK
-
-**Établissement :** Institut National des Sciences Appliquées et de Technologie (INSAT)
-
-**Module :** Processus Unifiés et Approches de Développement
-
-**Année universitaire :** 2026–2027
-
-## 📌 12. État d'avancement
-
-Le projet évolue progressivement conformément aux phases et aux itérations du Processus Unifié.
-
-Les livrables sont considérés comme terminés uniquement après leur réalisation et leur vérification.
-
-| Livrable                                                   | État       |
-| ---------------------------------------------------------- | ---------- |
-| Définition de la vision et du périmètre                    | Conçu      |
-| Identification des acteurs et des UC                       | Conçu      |
-| Priorisation et planification                              | Conçu      |
-| Architecture logicielle Angular / NestJS / TypeORM / MySQL | Proposée   |
-| Diagramme de cas d'utilisation                             | Conçu      |
-| Diagramme de classes                                       | Conçu      |
-| Diagramme de séquence                                      | Conçu      |
-| Mise en place du backend NestJS                            | À réaliser |
-| Mise en place du frontend Angular                          | À réaliser |
-| Configuration de TypeORM et MySQL                          | À réaliser |
-| Implémentation de UC2                                      | À réaliser |
-| Tests automatisés                                          | À réaliser |
-| Pipeline CI/CD                                             | À réaliser |
-| Version de démonstration                                   | À réaliser |
+### Technology Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | Angular | User interface and client-side logic |
+| Language | TypeScript | Application development |
+| Backend | NestJS | REST API and business logic |
+| ORM | TypeORM | Database access and entity management |
+| Database | MySQL | Relational data persistence |
+| Authentication | JWT | User authentication and authorization |
+| API Documentation | Swagger / OpenAPI | API documentation |
+| Testing | Jest / Supertest | Unit and integration testing |
+| Version Control | Git / GitHub | Source code management |
+| Project Management | Jira | SCRUM organization and tracking |
 
 ---
 
-<p align="center">
+## 🧩 Functional Modules
 
-**INSAT — Institut National des Sciences Appliquées et de Technologie**
+### 1. Authentication and User Management
 
-_TP1 — Processus Unifié | Année universitaire 2026–2027_
+- User login and logout.
+- Password hashing.
+- JWT-based authentication.
+- Role-based access control.
+- Patient, doctor and administrator accounts.
+- Input validation.
 
-</p>
+### 2. Patient Management
+
+- Search for doctors.
+- Filter by medical specialty.
+- Consult available appointment slots.
+- Book an appointment.
+- View personal appointments.
+- Cancel an appointment according to business rules.
+
+### 3. Doctor Management
+
+- Doctor profile management.
+- Create availability slots.
+- Update availability slots.
+- Delete available slots when permitted.
+- View appointment schedules.
+- Consult patient and appointment information according to permissions.
+
+### 4. Appointment Management
+
+- Appointment creation.
+- Appointment confirmation.
+- Appointment cancellation.
+- Appointment status management.
+- Availability verification.
+- Prevention of duplicate bookings.
+- Appointment history.
+
+### 5. Notification Management
+
+- Booking confirmation notifications.
+- Cancellation notifications.
+- Notification status tracking.
+- Error handling for failed notification delivery.
+
+For the initial prototype, notification delivery may be simulated or implemented using a local development mail service.
+
+### 6. Administration
+
+- Manage user accounts.
+- Assign and manage roles.
+- Manage reference data.
+- Consult system information.
+
+---
+
+## 🗄️ Database Design
+
+**Database Management System: MySQL**
+
+TypeORM will be used to map application entities to relational database tables.
+
+### Main Entities
+
+| Entity | Description |
+|---|---|
+| User | Common account information and authentication data |
+| Patient | Patient-specific information |
+| Doctor | Doctor profile and specialty |
+| Availability | Doctor's available appointment slots |
+| Appointment | Patient-doctor appointment records |
+| Notification | Notification records and delivery status |
+
+### Main Relationships
+
+- A User has one associated Patient or Doctor profile, depending on their role.
+- A Doctor can define multiple Availability slots.
+- A Patient can have multiple Appointments.
+- A Doctor can receive multiple Appointments.
+- An Appointment references one Patient and one Doctor.
+- Notifications are associated with relevant appointment events and recipients.
+
+### Database Requirements
+
+- Primary keys and foreign keys.
+- Appropriate unique constraints.
+- Referential integrity.
+- Indexed fields for frequently queried data.
+- Secure password storage using password hashing.
+- Transactions for appointment booking.
+- Protection against concurrent booking conflicts.
+
+The database schema must be implemented through TypeORM entities and migrations rather than relying exclusively on manual database creation.
+
+---
+
+## 📋 Main Use Cases
+
+| ID | Use Case | Primary Actor |
+|---|---|---|
+| UC1 | Consult available appointments | Patient |
+| UC2 | Book an appointment | Patient |
+| UC3 | Cancel an appointment | Patient |
+| UC4 | Manage availability | Médecin |
+| UC5 | Consult appointment planning | Médecin |
+| UC6 | Send notifications | System / External Service |
+
+---
+
+## 🔐 Security Requirements
+
+Security is an important part of the application.
+
+The implementation should include:
+
+- Password hashing using an appropriate password-hashing algorithm.
+- JWT authentication.
+- Role-based authorization.
+- Backend validation of all incoming data.
+- Protection against SQL injection through parameterized ORM operations.
+- Secure handling of environment variables.
+- CORS configuration.
+- Appropriate HTTP security headers.
+- Prevention of unauthorized access to patient and doctor information.
+- Protection against duplicate and conflicting reservations.
+- No hardcoded credentials or production secrets.
+
+---
+
+## 🌿 Git Workflow
+
+The main development branch is:
+
+`dev`
+
+All integrated development work should be synchronized with this branch.
+
+### Recommended workflow
+
+```bash
+# Clone the repository
+git clone <repository-url>
+
+# Enter the project
+cd MediRendez-vous
+
+# Switch to the development branch
+git checkout dev
+
+# Update local branch
+git pull origin dev
+
+# Create a feature branch
+git checkout -b feature/feature-name
+```
+
+After completing a feature:
+
+```bash
+git add .
+git commit -m "feat: describe implemented functionality"
+git push -u origin feature/feature-name
+```
+
+Merge changes into `dev` through a reviewed Pull Request.
+
+### Commit Convention
+
+| Prefix | Usage |
+|---|---|
+| feat | New functionality |
+| fix | Bug fixes |
+| style | UI and styling changes |
+| refactor | Code restructuring |
+| test | Tests |
+| docs | Documentation |
+| chore | Configuration and maintenance |
+
+---
+
+## 🚀 Local Development Setup
+
+### Prerequisites
+
+Install the following:
+
+- Node.js (LTS version compatible with the selected Angular and NestJS versions).
+- npm.
+- Angular CLI.
+- MySQL Server.
+- MySQL Workbench (optional).
+- Git.
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd MediRendez-vous
+git checkout dev
+```
+
+### 2. Configure MySQL
+
+Create the development database:
+
+```sql
+CREATE DATABASE medirdv
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+### 3. Configure environment variables
+
+Create a backend `.env` file using the project's environment template.
+
+Example:
+
+```env
+NODE_ENV=development
+PORT=3000
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=your_local_password
+DB_DATABASE=medirdv
+
+JWT_SECRET=replace_with_a_secure_random_secret
+JWT_EXPIRES_IN=1h
+```
+
+Never commit `.env` files containing credentials.
+
+### 4. Install dependencies
+
+Run the installation command in each application directory:
+
+```bash
+npm install
+```
+
+### 5. Start the applications
+
+The exact commands depend on the final repository structure and package scripts.
+
+Typical development commands:
+
+```bash
+# Backend
+npm run start:dev
+
+# Frontend
+ng serve
+```
+
+The frontend and backend should be configured to communicate through the REST API.
+
+---
+
+## 📁 Proposed Repository Structure
+
+```text
+MediRendez-vous/
+│
+├── frontend/
+│   └── Angular application
+│
+├── backend/
+│   └── NestJS application
+│
+├── database/
+│   ├── migrations/
+│   └── seeds/
+│
+├── docs/
+│   ├── architecture/
+│   ├── diagrams/
+│   └── mockups/
+│
+├── .gitignore
+├── README.md
+└── package.json
+```
+
+The final structure may evolve according to implementation requirements.
+
+---
+
+## 📊 Project Status
+
+| Component | Status |
+|---|---|
+| Product Goal and requirements | Defined |
+| SCRUM organization | Planned |
+| Architecture design | Documented |
+| UML diagrams | Available |
+| Frontend | Development |
+| Backend | Development |
+| MySQL integration | Development |
+| Authentication | To implement / verify |
+| Appointment management | To implement / verify |
+| Notification system | To implement / verify |
+| Testing | To complete |
+
+---
+
+## 🎓 Academic Information
+
+**Institution:** INSAT — Institut National des Sciences Appliquées et de Technologie
+
+**Academic Year:** 2026–2027
+
+**Methodology:** SCRUM
+
+**Project:** MediRendez-vous — Medical Appointment Management System
+
