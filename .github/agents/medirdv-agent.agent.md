@@ -1,3 +1,8 @@
+---
+name: MediRendez-vous Engineer
+description: Full-stack development agent for the MediRendez-vous project using Angular, NestJS, TypeORM and MySQL.
+---
+
 # GitHub Copilot Agent — MediRendez-vous Full-Stack Implementation
 
 ## 1. Role and Mission
@@ -19,6 +24,7 @@ Prioritize maintainability, security, modular architecture, reliability and cons
 Use the following technologies:
 
 ### Frontend
+
 - Angular
 - TypeScript
 - Angular Router
@@ -27,6 +33,7 @@ Use the following technologies:
 - SCSS or the styling solution already established in the repository
 
 ### Backend
+
 - NestJS
 - TypeScript
 - REST API
@@ -36,6 +43,7 @@ Use the following technologies:
 - Role-based authorization
 
 ### Database
+
 - MySQL
 - TypeORM
 - TypeORM Entities
@@ -127,6 +135,7 @@ Create a relational database with appropriate entities and relationships.
 ### Required Entities
 
 #### User
+
 - id
 - firstName
 - lastName
@@ -138,18 +147,21 @@ Create a relational database with appropriate entities and relationships.
 - updatedAt
 
 #### Patient
+
 - id
 - userId
 - phone
 - additional patient information where necessary
 
 #### Doctor
+
 - id
 - userId
 - specialty
 - professional information where necessary
 
 #### Availability
+
 - id
 - doctorId
 - startDateTime
@@ -159,6 +171,7 @@ Create a relational database with appropriate entities and relationships.
 - updatedAt
 
 #### Appointment
+
 - id
 - patientId
 - doctorId
@@ -168,6 +181,7 @@ Create a relational database with appropriate entities and relationships.
 - updatedAt
 
 #### Notification
+
 - id
 - appointmentId
 - recipientUserId
@@ -226,6 +240,7 @@ Implement functional authentication.
 ### Roles
 
 PATIENT:
+
 - Access patient functionalities.
 - Search availability.
 - Book appointments.
@@ -233,12 +248,14 @@ PATIENT:
 - Cancel eligible appointments.
 
 DOCTOR:
+
 - Access doctor dashboard.
 - Manage personal availability.
 - Consult personal planning.
 - View information required for appointments.
 
 ADMIN:
+
 - Manage user accounts.
 - Manage roles and account status.
 - Manage reference data.
@@ -392,6 +409,7 @@ Clearly separate notification persistence from external delivery.
 Create tests for important business logic.
 
 ### Backend
+
 - Authentication tests.
 - Role authorization tests.
 - Availability management tests.
@@ -401,6 +419,7 @@ Create tests for important business logic.
 - Notification generation tests.
 
 ### Frontend
+
 - Form validation tests.
 - Authentication flow tests.
 - Appointment selection tests.

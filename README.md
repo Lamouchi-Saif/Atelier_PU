@@ -290,90 +290,48 @@ cd MediRendez-vous
 git checkout dev
 ```
 
-### 2. Configure MySQL
+### 2. Database configuration
 
-Create the development database:
+The current Angular and NestJS projects are framework scaffolds. TypeORM, MySQL, migrations, and the backend environment template have not been added yet. Database setup instructions will be added with the database phase; do not create or commit credentials in this repository.
 
-```sql
-CREATE DATABASE medirdv
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
-```
+### 3. Install dependencies
 
-### 3. Configure environment variables
-
-Create a backend `.env` file using the project's environment template.
-
-Example:
-
-```env
-NODE_ENV=development
-PORT=3000
-
-DB_HOST=localhost
-DB_PORT=3306
-DB_USERNAME=root
-DB_PASSWORD=your_local_password
-DB_DATABASE=medirdv
-
-JWT_SECRET=replace_with_a_secure_random_secret
-JWT_EXPIRES_IN=1h
-```
-
-Never commit `.env` files containing credentials.
-
-### 4. Install dependencies
-
-Run the installation command in each application directory:
+Install each application's locked dependencies from its own directory:
 
 ```bash
-npm install
+cd backend
+npm ci
+
+cd ../frontend
+npm ci
 ```
 
-### 5. Start the applications
+### 4. Start the applications
 
-The exact commands depend on the final repository structure and package scripts.
-
-Typical development commands:
+Run each command in its corresponding application directory:
 
 ```bash
-# Backend
+# In backend/
 npm run start:dev
 
-# Frontend
-ng serve
+# In frontend/
+npm start
 ```
 
-The frontend and backend should be configured to communicate through the REST API.
+The backend listens on port 3000 and the frontend development server on port 4200. The frontend is not yet connected to implemented API endpoints.
 
 ---
 
-## 📁 Proposed Repository Structure
+## 📁 Current Repository Structure
 
 ```text
 MediRendez-vous/
-│
-├── frontend/
-│   └── Angular application
-│
-├── backend/
-│   └── NestJS application
-│
-├── database/
-│   ├── migrations/
-│   └── seeds/
-│
-├── docs/
-│   ├── architecture/
-│   ├── diagrams/
-│   └── mockups/
-│
+├── frontend/                 # Angular workspace
+├── backend/                  # NestJS app and feature-module scaffolds
+├── docs/                     # Requirements, report, and UML diagrams
 ├── .gitignore
-├── README.md
-└── package.json
+└── README.md
 ```
-
-The final structure may evolve according to implementation requirements.
 
 ---
 
@@ -385,13 +343,12 @@ The final structure may evolve according to implementation requirements.
 | SCRUM organization | Planned |
 | Architecture design | Documented |
 | UML diagrams | Available |
-| Frontend | Development |
-| Backend | Development |
-| MySQL integration | Development |
-| Authentication | To implement / verify |
-| Appointment management | To implement / verify |
-| Notification system | To implement / verify |
-| Testing | To complete |
+| Angular frontend | Scaffolded with placeholder role routes; feature screens, guards, and API integration pending |
+| NestJS backend | Scaffolded with feature modules; API behavior pending |
+| MySQL / TypeORM | Not implemented |
+| Authentication and authorization | Not implemented |
+| Appointment workflows and notifications | Not implemented |
+| Automated tests | Scaffolding tests only; business tests pending |
 
 ---
 
