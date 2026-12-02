@@ -63,6 +63,9 @@ export class Notification {
   @Column({ type: 'datetime', precision: 6, nullable: true })
   sentAt!: Date | null;
 
+  @Column({ type: 'datetime', precision: 6, nullable: true })
+  readAt!: Date | null;
+
   @CreateDateColumn({ type: 'datetime', precision: 6 })
   createdAt!: Date;
 }

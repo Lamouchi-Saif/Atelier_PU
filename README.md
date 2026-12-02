@@ -82,7 +82,7 @@ MediRendez-vous follows a layered client-server architecture.
 | Database | MySQL | Relational data persistence |
 | Authentication | JWT | User authentication and authorization |
 | API Documentation | Swagger / OpenAPI | API documentation |
-| Testing | Jest / Supertest | Unit and integration testing |
+| Testing | Vitest / Supertest | Unit and integration testing |
 | Version Control | Git / GitHub | Source code management |
 | Project Management | Jira | SCRUM organization and tracking |
 
@@ -343,7 +343,7 @@ The seed creates development accounts `admin@example.test`, `doctor@example.test
 - `GET /auth/profile` requires `Authorization: Bearer <accessToken>` and returns the current active user's profile.
 - `POST /auth/logout` requires a bearer token. The Angular app clears its session token on logout; as access tokens are stateless, an issued token remains usable until its 15-minute expiry.
 
-The Angular app stores the access token in `sessionStorage`, attaches it only to requests to the configured backend origin, and restricts patient, doctor and administrator dashboard routes by role. Backend token and active-account checks are enforced now; the reusable role guard is in place for upcoming role-specific business endpoints. Client-side checks are for navigation only and are not an authorization boundary.
+The Angular app stores the access token in `sessionStorage`, attaches it only to requests to the configured backend origin, and restricts patient, doctor and administrator dashboard routes by role. Backend token, active-account and role checks are enforced on protected business endpoints. Client-side checks are for navigation only and are not an authorization boundary.
 
 ### Doctor and availability endpoints
 
@@ -354,9 +354,16 @@ The Angular app stores the access token in `sessionStorage`, attaches it only to
 
 Availability mutations require timezone-qualified ISO date-times, future intervals, and reject overlaps. Writes lock the doctor's profile while checking the schedule so concurrent requests through this API cannot create conflicting intervals. Only available slots can be updated or deleted; a slot referenced by any appointment history cannot be physically deleted.
 
-The active-appointment uniqueness constraint preserves cancelled appointments in history while preventing more than one confirmed appointment per availability. The booking service must still lock and validate the selected availability when booking is implemented.
+### Appointment and notification endpoints
 
-Each Availability currently represents one bookable time interval. The schema does not prevent overlapping intervals for the same doctor, so a future availability-management workflow must reject overlaps transactionally. Appointment and notification records are intended to be written in the same database transaction; notification delivery and retry processing must happen after commit so delivery failures cannot undo a booking. Retry metadata is persisted, but no delivery worker is implemented yet.
+- `POST /appointments` books a selected availability for the authenticated patient. The service locks and validates the slot, writes the appointment and booking notifications in one transaction, and returns a conflict if the slot has already been booked.
+- `GET /appointments/my?page=1&limit=20` returns the authenticated patient's appointments or the authenticated doctor's own schedule. `GET /appointments/:id` checks patient/doctor ownership; administrators can view authorized appointment details.
+- `PATCH /appointments/:id/cancel` cancels a confirmed appointment only when it is at least 24 hours before its start. The cancellation preserves the appointment history, frees the slot, and records notifications in the same transaction.
+- `GET /notifications?page=1&limit=20` lists notifications for the authenticated recipient. `PATCH /notifications/:id/read` marks only that recipient's notification as read. Delivery status (`PENDING`, `SENT`, or `FAILED`) is separate from the `readAt` timestamp.
+
+The active-appointment uniqueness constraint preserves cancelled appointments in history while preventing more than one confirmed appointment per availability. Notification delivery/retry processing is not implemented yet; booking and cancellation notifications are persisted as pending records.
+
+Each Availability currently represents one bookable time interval. The schema does not prevent overlapping intervals for the same doctor, so availability mutations reject overlaps transactionally. Notification delivery and retry processing must happen after commit so delivery failures cannot undo a booking. Retry metadata is persisted, but no delivery worker is implemented yet.
 
 ### 6. Start the applications
 
@@ -370,7 +377,7 @@ npm run start:dev
 npm start
 ```
 
-The backend listens on port 3000 and the frontend development server on port 4200. The frontend is not yet connected to implemented API endpoints.
+The backend listens on port 3000 and the frontend development server on port 4200. The patient dashboard connects to doctor search, availability, appointment booking/cancellation, appointment history and notification endpoints. Doctor and administrator workflow pages are still placeholders.
 
 ---
 
@@ -395,12 +402,12 @@ MediRendez-vous/
 | SCRUM organization | Planned |
 | Architecture design | Documented |
 | UML diagrams | Available |
-| Angular frontend | Login flow, JWT session handling, and role-protected placeholder dashboards implemented; feature workflows pending |
-| NestJS backend | Authentication, doctor search, and role-protected availability APIs implemented; booking and cancellation endpoints pending |
-| MySQL / TypeORM | Entities, initial migration, and development seed implemented; local migration and booking-integrity checks verified |
-| Authentication and authorization | Login, profile, logout, JWT verification, active-account checks, and reusable role-guard infrastructure implemented; role-specific business endpoints pending |
-| Appointment workflows and notifications | Not implemented |
-| Automated tests | Scaffold tests and database configuration tests; business and database integration tests pending |
+| Angular frontend | Login/session flow and patient doctor search, booking, appointment history, cancellation and notification inbox implemented; doctor/admin dashboards remain placeholders |
+| NestJS backend | Authentication, doctor search, availability, booking, cancellation and recipient-scoped notification APIs implemented |
+| MySQL / TypeORM | Entities, initial schema and seed implemented; booking-integrity was verified against the dev database; notification read-state migration is added and awaits local application |
+| Authentication and authorization | Login, profile, logout, JWT verification, active-account checks, and server-side role guards implemented |
+| Appointment workflows and notifications | Transactional booking/cancellation with history preservation; notification records and read state persisted; delivery worker pending |
+| Automated tests | Backend unit/e2e and frontend unit tests cover core authentication, appointment, availability and patient UI/API behaviors; live MySQL integration coverage remains pending |
 
 ---
 
