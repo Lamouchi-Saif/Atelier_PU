@@ -92,12 +92,12 @@ MediRendez-vous follows a layered client-server architecture.
 
 ### 1. Authentication and User Management
 
-- User login and logout.
+- Email/password login and logout.
 - Password hashing.
-- JWT-based authentication.
-- Role-based access control.
+- 15-minute JWT access tokens and authenticated profile lookup.
+- Backend role checks and role-protected dashboard routes.
 - Patient, doctor and administrator accounts.
-- Input validation.
+- Request validation and generic invalid-credential responses.
 
 ### 2. Patient Management
 
@@ -304,7 +304,13 @@ GRANT ALL PRIVILEGES ON medirdv.* TO 'medirdv_app'@'127.0.0.1';
 
 ### 3. Configure environment variables
 
-Copy `backend/.env.example` to `backend/.env` and set local values, including a `SEED_PASSWORD` of at least 12 characters. The `.env` file is ignored by Git; never commit real credentials.
+Copy `backend/.env.example` to `backend/.env` and set local values, including a `SEED_PASSWORD` of at least 12 characters and a unique `JWT_SECRET` of at least 32 characters. Generate a local secret with:
+
+```bash
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
+```
+
+Replace the JWT placeholder in `.env`; the backend refuses to start with the example placeholder. The `.env` file is ignored by Git; never commit real credentials.
 
 ### 4. Install dependencies
 
@@ -330,6 +336,23 @@ npm run db:seed
 Migrations are explicit; the application does not synchronize the schema automatically. The development seed is disabled when `NODE_ENV=production`.
 
 The seed creates development accounts `admin@example.test`, `doctor@example.test`, and `patient@example.test`. They use the local `SEED_PASSWORD` value.
+
+### Authentication endpoints
+
+- `POST /auth/login` accepts `{ "email": "...", "password": "..." }` and returns a bearer token plus the public user profile.
+- `GET /auth/profile` requires `Authorization: Bearer <accessToken>` and returns the current active user's profile.
+- `POST /auth/logout` requires a bearer token. The Angular app clears its session token on logout; as access tokens are stateless, an issued token remains usable until its 15-minute expiry.
+
+The Angular app stores the access token in `sessionStorage`, attaches it only to requests to the configured backend origin, and restricts patient, doctor and administrator dashboard routes by role. Backend token and active-account checks are enforced now; the reusable role guard is in place for upcoming role-specific business endpoints. Client-side checks are for navigation only and are not an authorization boundary.
+
+### Doctor and availability endpoints
+
+- `GET /doctors?specialty=<text>&page=1&limit=20` and `GET /doctors/:id` are available to patients and administrators. Results contain only active doctor accounts and public name/specialty fields.
+- `GET /doctors/:id/availability` and `GET /availability?doctorId=<id>&from=<ISO datetime>&to=<ISO datetime>` return future available slots to patients and administrators.
+- `GET /availability/my` returns the authenticated doctor's schedule.
+- Doctors can `POST /availability`, `PATCH /availability/:id`, and `DELETE /availability/:id` for their own slots.
+
+Availability mutations require timezone-qualified ISO date-times, future intervals, and reject overlaps. Writes lock the doctor's profile while checking the schedule so concurrent requests through this API cannot create conflicting intervals. Only available slots can be updated or deleted; a slot referenced by any appointment history cannot be physically deleted.
 
 The active-appointment uniqueness constraint preserves cancelled appointments in history while preventing more than one confirmed appointment per availability. The booking service must still lock and validate the selected availability when booking is implemented.
 
@@ -372,10 +395,10 @@ MediRendez-vous/
 | SCRUM organization | Planned |
 | Architecture design | Documented |
 | UML diagrams | Available |
-| Angular frontend | Scaffolded with placeholder role routes; feature screens, guards, and API integration pending |
-| NestJS backend | Scaffolded with feature modules; API behavior pending |
-| MySQL / TypeORM | Entities, initial migration, and development seed implemented; local database verification pending |
-| Authentication and authorization | Not implemented |
+| Angular frontend | Login flow, JWT session handling, and role-protected placeholder dashboards implemented; feature workflows pending |
+| NestJS backend | Authentication, doctor search, and role-protected availability APIs implemented; booking and cancellation endpoints pending |
+| MySQL / TypeORM | Entities, initial migration, and development seed implemented; local migration and booking-integrity checks verified |
+| Authentication and authorization | Login, profile, logout, JWT verification, active-account checks, and reusable role-guard infrastructure implemented; role-specific business endpoints pending |
 | Appointment workflows and notifications | Not implemented |
 | Automated tests | Scaffold tests and database configuration tests; business and database integration tests pending |
 

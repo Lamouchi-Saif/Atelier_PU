@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
@@ -9,9 +10,10 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideHttpClient(), provideRouter(routes)],
     })
       .compileComponents();
+    sessionStorage.clear();
   });
 
   it('should create the app', () => {
@@ -24,6 +26,17 @@ describe('App', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/', Login);
 
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Sign in');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'Welcome back',
+    );
+  });
+
+  it('should redirect unauthenticated users away from role dashboards', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/patient', Login);
+
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'Welcome back',
+    );
   });
 });

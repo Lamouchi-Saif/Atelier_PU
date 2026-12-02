@@ -1,12 +1,39 @@
-import { INestApplication, Module } from '@nestjs/common';
+import { Global, INestApplication, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { JwtService } from '@nestjs/jwt';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { AppModule } from './../src/app.module.js';
+import { AuthModule } from './../src/auth/auth.module.js';
+import { JwtAuthGuard } from './../src/auth/jwt-auth.guard.js';
+import { RolesGuard } from './../src/auth/roles.guard.js';
 import { DatabaseModule } from './../src/database/database.module.js';
+import { User } from './../src/database/entities/user.entity.js';
 
-@Module({})
+@Global()
+@Module({
+  providers: [{ provide: DataSource, useValue: {} }],
+  exports: [DataSource],
+})
 class TestDatabaseModule {}
+
+@Module({
+  providers: [
+    { provide: JwtService, useValue: {} },
+    { provide: getRepositoryToken(User), useValue: {} },
+    JwtAuthGuard,
+    RolesGuard,
+  ],
+  exports: [
+    JwtService,
+    getRepositoryToken(User),
+    JwtAuthGuard,
+    RolesGuard,
+  ],
+})
+class TestAuthModule {}
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -17,6 +44,8 @@ describe('AppController (e2e)', () => {
     })
       .overrideModule(DatabaseModule)
       .useModule(TestDatabaseModule)
+      .overrideModule(AuthModule)
+      .useModule(TestAuthModule)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -31,6 +60,8 @@ describe('AppController (e2e)', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 });

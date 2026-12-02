@@ -1,1 +1,13 @@
+<header class="app-header">
+  <span class="brand">MediRendez-vous</span>
+  @if (auth.currentUser(); as user) {
+    <div class="session">
+      <span>{{ user.firstName }} {{ user.lastName }}</span>
+      <button type="button" class="sign-out" (click)="logout()">Sign out</button>
+    </div>
+  }
+</header>
+@if (logoutError(); as message) {
+  <p class="logout-error" role="status">{{ message }}</p>
+}
 <router-outlet />
