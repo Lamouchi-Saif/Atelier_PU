@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediRendez-vous — Gestion des rendez-vous médicaux</title>
+<style>
+:root{--navy:#142b4a;--blue:#2864dc;--blue2:#eaf1ff;--bg:#f4f7fb;--text:#203047;--muted:#718096;--line:#e5ebf3;--green:#16845b;--red:#c43d4d;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5vw;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.4px}.brand span{color:#8fb4ff}
+header small{color:#c5d3e7}.layout{max-width:1180px;margin:32px auto;padding:0 22px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}.intro h1{margin:0 0 7px;font-size:29px;color:var(--navy)}.intro p{margin:0;color:var(--muted)}
+.pill{background:#e4f5ed;color:var(--green);padding:8px 12px;border-radius:30px;font-size:12px;font-weight:700;white-space:nowrap}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tab{border:0;background:transparent;padding:13px 17px;color:var(--muted);font-weight:700;cursor:pointer;border-bottom:3px solid transparent}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 5px 18px rgba(25,45,75,.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:8px;margin-bottom:17px}
+label{font-size:13px;font-weight:700;color:#40516a}
+select,input{width:100%;padding:12px 13px;border:1px solid #d9e1ec;border-radius:9px;background:white;color:var(--text);font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864dc18}
+.section-title{font-size:17px;font-weight:800;margin:0 0 17px;color:var(--navy)}
+.doctor-info{display:flex;gap:13px;align-items:center;background:#f7f9fd;border-radius:11px;padding:14px;margin-top:4px}
+.avatar{width:45px;height:45px;border-radius:50%;background:#dce8ff;color:#2457b8;display:grid;place-items:center;font-weight:800;font-size:15px}
+.doctor-info strong{display:block;margin-bottom:4px}.doctor-info small{color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{border:1px solid #dce5f2;background:#fff;border-radius:9px;padding:12px 5px;cursor:pointer;font-weight:700;color:#34506f}
+.slot:hover{border-color:var(--blue);background:var(--blue2)}.slot.selected{background:var(--blue);color:white;border-color:var(--blue)}.slot:disabled{background:#f0f2f5;color:#a1aab7;text-decoration:line-through;cursor:not-allowed;border-color:#edf0f4}
+.btn{border:0;border-radius:9px;padding:12px 17px;font-weight:800;cursor:pointer;font-size:14px}
+.primary{background:var(--blue);color:white}.primary:hover{background:#1f53bd}.secondary{background:#edf2f9;color:#40516a}.danger{background:#fff0f1;color:var(--red);padding:9px 12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.notice{padding:12px 14px;border-radius:9px;margin:14px 0;font-size:13px;display:none}.notice.success{display:block;background:#eaf7f0;color:#176b4b}.notice.error{display:block;background:#fff0f1;color:#a82e3e}
+.hint{color:var(--muted);font-size:12px;margin-top:13px}
+.appointment{display:flex;justify-content:space-between;align-items:center;gap:15px;border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:11px}
+.appointment strong{display:block;margin-bottom:5px}.appointment small{color:var(--muted)}.empty{text-align:center;padding:35px 15px;color:var(--muted)}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.stat{background:#f7f9fd;border-radius:10px;padding:12px 15px;min-width:120px}.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:#8793a5;font-size:12px;padding:30px}
+.data-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.data-row:last-child{border-bottom:0}.data-row strong{display:block;margin-bottom:4px}.data-row small{color:var(--muted)}
+.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{font-size:11px;font-weight:800;border-radius:20px;padding:6px 9px;background:#eaf7f0;color:#176b4b}
+.status.cancelled{background:#fff0f1;color:#a82e3e}.status.unread{background:#eaf1ff;color:#2457b8}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.slots{grid-template-columns:repeat(3,1fr)}.appointment{align-items:flex-start;flex-direction:column}.actions{justify-content:stretch}.actions button{flex:1}header{padding:16px 22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✚ Medi<span>Rendez-vous</span></div><small>Plateforme de gestion des rendez-vous médicaux</small></header>
+<main class="layout">
+  <div class="intro"><div><h1>Bonjour !</h1><p>Consultez les disponibilités et gérez vos rendez-vous médicaux.</p></div><div class="pill">● Prototype interactif</div></div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="booking">Prendre un rendez-vous</button>
+    <button class="tab" data-tab="appointments">Mes rendez-vous</button>
+    <button class="tab" data-tab="availability">Disponibilités médecin</button>
+    <button class="tab" data-tab="planning">Planning médecin</button>
+    <button class="tab" data-tab="notifications">Notifications</button>
+  </nav>
+
+  <section class="panel active" id="booking">
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">1. Choisir un médecin</h2>
+        <div class="field"><label for="doctor">Médecin</label><select id="doctor">
+          <option value="1">Dr. Amira Ben Salem — Cardiologie</option>
+          <option value="2">Dr. Youssef Trabelsi — Médecine générale</option>
+          <option value="3">Dr. Mariem Gharbi — Dermatologie</option>
+        </select></div>
+        <div class="field"><label for="date">Date souhaitée</label><input type="date" id="date"></div>
+        <div class="doctor-info"><div class="avatar" id="avatar">AB</div><div><strong id="doctorName">Dr. Amira Ben Salem</strong><small id="specialty">Cardiologie · Cabinet médical</small></div></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">2. Vos informations</h2>
+        <div class="field"><label for="patient">Nom et prénom</label><input id="patient" placeholder="Ex. Sami Ben Ali" autocomplete="name"></div>
+        <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" placeholder="Ex. sami@email.com" autocomplete="email"></div>
+        <div class="field"><label for="reason">Motif de consultation (facultatif)</label><input id="reason" placeholder="Ex. Consultation de suivi"></div>
+        <p class="hint">Ces informations sont utilisées uniquement dans cette démonstration locale.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2 class="section-title">3. Sélectionner un créneau disponible</h2>
+      <div id="slotList" class="slots"></div>
+      <div id="bookingNotice" class="notice"></div>
+      <div class="actions"><button class="btn primary" id="bookBtn" disabled>Confirmer la réservation →</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="appointments">
+    <div class="card">
+      <h2 class="section-title">Mes rendez-vous</h2>
+      <div class="summary"><div class="stat"><b id="totalCount">0</b><span>Rendez-vous actifs</span></div><div class="stat"><b id="cancelledCount">0</b><span>Annulations</span></div></div>
+      <div id="appointmentList"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="availability">
+    <div class="grid">
+      <div class="card">
+        <h2 class="section-title">Gestion des disponibilités</h2>
+        <p class="hint" style="margin-top:-7px">Espace médecin — ajoutez, modifiez ou supprimez vos créneaux de consultation.</p>
+        <div class="field"><label for="manageDoctor">Médecin</label><select id="manageDoctor">
+          <option value="1">Dr. Amira Ben Salem — Cardiologie</option>
+          <option value="2">Dr. Youssef Trabelsi — Médecine générale</option>
+          <option value="3">Dr. Mariem Gharbi — Dermatologie</option>
+        </select></div>
+        <div class="field"><label for="availabilityDate">Date du créneau</label><input type="date" id="availabilityDate"></div>
+        <div class="field"><label for="availabilityTime">Heure</label><select id="availabilityTime"></select></div>
+        <div id="availabilityNotice" class="notice"></div>
+        <div class="actions"><button class="btn primary" id="addAvailability">＋ Ajouter le créneau</button></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Règles de disponibilité</h2>
+        <div class="doctor-info"><div class="avatar">✓</div><div><strong>Créneaux maîtrisés</strong><small>Les créneaux réservés ne peuvent pas être supprimés.</small></div></div>
+        <p class="hint">Les créneaux ajoutés apparaissent dans l'écran de réservation patient. Les conflits avec un rendez-vous confirmé sont automatiquement bloqués.</p>
+        <div class="summary">
+          <div class="stat"><b id="availableCount">0</b><span>Créneaux ouverts</span></div>
+          <div class="stat"><b id="reservedCount">0</b><span>Créneaux réservés</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h2 class="section-title">Mes créneaux</h2>
+      <div id="availabilityList"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="planning">
+    <div class="card">
+      <h2 class="section-title">Planning des rendez-vous</h2>
+      <div class="grid">
+        <div class="field"><label for="planningDoctor">Médecin</label><select id="planningDoctor">
+          <option value="1">Dr. Amira Ben Salem</option>
+          <option value="2">Dr. Youssef Trabelsi</option>
+          <option value="3">Dr. Mariem Gharbi</option>
+        </select></div>
+        <div class="field"><label for="planningDate">Date</label><input type="date" id="planningDate"></div>
+      </div>
+      <div class="summary">
+        <div class="stat"><b id="planningTotal">0</b><span>Rendez-vous affichés</span></div>
+        <div class="stat"><b id="planningConfirmed">0</b><span>Confirmés</span></div>
+        <div class="stat"><b id="planningCancelled">0</b><span>Annulés</span></div>
+      </div>
+      <div id="planningList"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="notifications">
+    <div class="card">
+      <h2 class="section-title">Centre de notifications</h2>
+      <p class="hint" style="margin-top:-7px">Historique des confirmations et des annulations générées par le prototype.</p>
+      <div class="summary">
+        <div class="stat"><b id="notificationCount">0</b><span>Notifications</span></div>
+        <div class="stat"><b id="notificationUnread">0</b><span>Non consultées</span></div>
+      </div>
+      <div id="notificationList"></div>
+      <div class="actions"><button class="btn secondary" id="markNotificationsRead">Tout marquer comme lu</button></div>
+    </div>
+  </section>
+</main>
+<footer>Prototype pédagogique — données enregistrées localement dans ce navigateur · MediRendez-vous</footer>
+<script>
+const doctors={
+  1:{name:"Dr. Amira Ben Salem",specialty:"Cardiologie",initials:"AB"},
+  2:{name:"Dr. Youssef Trabelsi",specialty:"Médecine générale",initials:"YT"},
+  3:{name:"Dr. Mariem Gharbi",specialty:"Dermatologie",initials:"MG"}
+};
+const hours=["08:30","09:00","09:30","10:00","10:30","11:00","11:30","14:00","14:30","15:00","15:30","16:00"];
+const storageKey="medirendezvous_demo_v1";
+const availabilityKey="medirendezvous_availability_v1";
+const notificationKey="medirendezvous_notifications_v1";
+let appointments=JSON.parse(localStorage.getItem(storageKey)||"[]");
+let availabilities=JSON.parse(localStorage.getItem(availabilityKey)||"{}");
+let notifications=JSON.parse(localStorage.getItem(notificationKey)||"[]");
+let selectedSlot=null;
+const $=id=>document.getElementById(id);
+const dateInput=$("date");
+const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+dateInput.min=today.toISOString().slice(0,10);dateInput.value=dateInput.min;
+function save(){localStorage.setItem(storageKey,JSON.stringify(appointments))}
+function saveAvailability(){localStorage.setItem(availabilityKey,JSON.stringify(availabilities))}
+function saveNotifications(){localStorage.setItem(notificationKey,JSON.stringify(notifications))}
+function pushNotification(type,appointment){
+  notifications.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),type,doctorId:appointment.doctorId,patient:appointment.patient,date:appointment.date,hour:appointment.hour,createdAt:new Date().toISOString(),read:false});
+  saveNotifications();
+}
+function getSlots(doctorId,date){
+  const custom=availabilities[doctorId+"_"+date];
+  return Array.isArray(custom)?custom:hours.slice();
+}
+function dateLabel(value){return new Date(value+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function showNotice(message,type){const el=$("bookingNotice");el.textContent=message;el.className="notice "+type}
+function renderDoctor(){const d=doctors[$("doctor").value];$("doctorName").textContent=d.name;$("specialty").textContent=d.specialty+" · Cabinet médical";$("avatar").textContent=d.initials;selectedSlot=null;$("bookBtn").disabled=true;renderSlots()}
+function renderSlots(){
+  const doctorId=$("doctor").value,date=dateInput.value,container=$("slotList");container.innerHTML="";
+  if(!date){container.textContent="Veuillez sélectionner une date.";return}
+  getSlots(doctorId,date).slice().sort().forEach(hour=>{
+    const occupied=appointments.some(a=>a.doctorId===doctorId&&a.date===date&&a.hour===hour&&a.status==="Confirmé");
+    const button=document.createElement("button");button.className="slot"+(selectedSlot===hour?" selected":"");button.textContent=hour;button.disabled=occupied;button.title=occupied?"Créneau déjà réservé":"Sélectionner "+hour;
+    button.addEventListener("click",()=>{selectedSlot=hour;renderSlots();$("bookBtn").disabled=false});container.appendChild(button);
+  });
+  if(appointments.some(a=>a.doctorId===doctorId&&a.date===date&&a.status==="Confirmé")){}
+}
+$("doctor").addEventListener("change",renderDoctor);dateInput.addEventListener("change",()=>{selectedSlot=null;$("bookBtn").disabled=true;renderSlots()});
+$("bookBtn").addEventListener("click",()=>{
+  const patient=$("patient").value.trim(),email=$("email").value.trim(),doctorId=$("doctor").value,date=dateInput.value,hour=selectedSlot;
+  if(!patient||!email||!date||!hour){showNotice("Veuillez remplir votre nom, votre e-mail et choisir un créneau.","error");return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showNotice("Veuillez saisir une adresse e-mail valide.","error");return}
+  const conflict=appointments.some(a=>a.doctorId===doctorId&&a.date===date&&a.hour===hour&&a.status==="Confirmé");
+  if(conflict){showNotice("Ce créneau vient d'être réservé. Veuillez en choisir un autre.","error");renderSlots();return}
+  const newAppointment={id:Date.now().toString(),doctorId,date,hour,patient,email,reason:$("reason").value.trim(),status:"Confirmé"};
+  appointments.push(newAppointment);pushNotification("confirmation",newAppointment);
+  save();showNotice("Votre rendez-vous est confirmé ! Vous pouvez le retrouver dans « Mes rendez-vous ».","success");
+  selectedSlot=null;$("bookBtn").disabled=true;renderSlots();renderAppointments();
+});
+function renderAppointments(){
+  const active=appointments.filter(a=>a.status==="Confirmé");$("totalCount").textContent=active.length;$("cancelledCount").textContent=appointments.filter(a=>a.status==="Annulé").length;
+  const list=$("appointmentList");list.innerHTML="";
+  if(!appointments.length){list.innerHTML='<div class="empty">Vous n’avez pas encore de rendez-vous.<br>Utilisez l’onglet « Prendre un rendez-vous » pour commencer.</div>';return}
+  appointments.slice().sort((a,b)=>(a.date+a.hour).localeCompare(b.date+b.hour)).forEach(a=>{
+    const d=doctors[a.doctorId],item=document.createElement("div");item.className="appointment";
+    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=d.name+" — "+d.specialty;
+    const detail=document.createElement("small");detail.textContent=dateLabel(a.date)+" à "+a.hour+" · "+a.patient+" · "+a.status;
+    info.append(title,detail);item.append(info);
+    if(a.status==="Confirmé"){
+      const cancel=document.createElement("button");cancel.className="btn danger";cancel.textContent="Annuler le rendez-vous";
+      cancel.addEventListener("click",()=>{if(confirm("Voulez-vous vraiment annuler ce rendez-vous ?")){a.status="Annulé";pushNotification("annulation",a);save();renderAppointments();renderSlots();renderPlanning();renderNotifications()}});item.append(cancel);
+    }else{const status=document.createElement("span");status.style="color:#c43d4d;font-size:12px;font-weight:800";status.textContent="ANNULÉ";item.append(status)}
+    list.append(item);
+  });
+}
+
+// Gestion des disponibilités médecin
+const availabilityDate=$("availabilityDate");
+availabilityDate.min=dateInput.min;availabilityDate.value=dateInput.value;
+hours.forEach(h=>{const o=document.createElement("option");o.value=h;o.textContent=h;$("availabilityTime").appendChild(o)});
+function renderAvailability(){
+  const doctorId=$("manageDoctor").value, list=$("availabilityList");
+  const entries=Object.keys(availabilities).filter(k=>k.startsWith(doctorId+"_")).flatMap(k=>availabilities[k].map(hour=>({date:k.slice(k.indexOf("_")+1),hour}))).sort((a,b)=>(a.date+a.hour).localeCompare(b.date+b.hour));
+  const reserved=appointments.filter(a=>a.doctorId===doctorId&&a.status==="Confirmé");
+  $("availableCount").textContent=entries.filter(e=>!reserved.some(a=>a.date===e.date&&a.hour===e.hour)).length;
+  $("reservedCount").textContent=reserved.length;
+  list.innerHTML="";
+  if(!entries.length){list.innerHTML='<div class="empty">Aucun créneau personnalisé. Ajoutez une disponibilité à l’aide du formulaire.</div>';return}
+  entries.forEach(entry=>{
+    const row=document.createElement("div");row.className="data-row";
+    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=dateLabel(entry.date)+" · "+entry.hour;
+    const sub=document.createElement("small");const isBooked=reserved.some(a=>a.date===entry.date&&a.hour===entry.hour);sub.textContent=isBooked?"Réservé par un patient":"Disponible à la réservation";info.append(title,sub);
+    const actions=document.createElement("div");actions.className="row-actions";
+    const badge=document.createElement("span");badge.className="status"+(isBooked?" cancelled":"");badge.textContent=isBooked?"Réservé":"Disponible";actions.append(badge);
+    const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="Modifier";
+    edit.disabled=isBooked;edit.addEventListener("click",()=>{
+      const next=prompt("Saisissez la nouvelle heure (HH:MM) :",entry.hour);if(!next)return;
+      if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(next)){alert("Format invalide. Utilisez HH:MM.");return}
+      const key=doctorId+"_"+entry.date,arr=availabilities[key]||[];
+      if(arr.includes(next)){alert("Ce créneau existe déjà.");return}
+      availabilities[key]=arr.filter(x=>x!==entry.hour).concat(next);saveAvailability();renderAvailability();renderSlots();
+    });
+    const del=document.createElement("button");del.className="btn danger";del.textContent="Supprimer";del.disabled=isBooked;
+    del.addEventListener("click",()=>{if(confirm("Supprimer ce créneau ?")){const key=doctorId+"_"+entry.date;availabilities[key]=(availabilities[key]||[]).filter(x=>x!==entry.hour);saveAvailability();renderAvailability();renderSlots()}});
+    actions.append(edit,del);row.append(info,actions);list.append(row);
+  });
+}
+$("addAvailability").addEventListener("click",()=>{
+  const doctorId=$("manageDoctor").value,date=availabilityDate.value,hour=$("availabilityTime").value;
+  if(!date){$("availabilityNotice").textContent="Veuillez choisir une date."; $("availabilityNotice").className="notice error";return}
+  const key=doctorId+"_"+date;
+  if(!availabilities[key])availabilities[key]=[];
+  if(availabilities[key].includes(hour)||appointments.some(a=>a.doctorId===doctorId&&a.date===date&&a.hour===hour&&a.status==="Confirmé")){
+    $("availabilityNotice").textContent="Ce créneau existe déjà ou est déjà réservé."; $("availabilityNotice").className="notice error";return;
+  }
+  availabilities[key].push(hour);saveAvailability();
+  $("availabilityNotice").textContent="Le créneau a été ajouté avec succès."; $("availabilityNotice").className="notice success";
+  renderAvailability();renderSlots();
+});
+$("manageDoctor").addEventListener("change",renderAvailability);
+
+// Planning médecin
+function renderPlanning(){
+  const doctorId=$("planningDoctor").value,date=$("planningDate").value;
+  const filtered=appointments.filter(a=>a.doctorId===doctorId&&(!date||a.date===date)).sort((a,b)=>(a.date+a.hour).localeCompare(b.date+b.hour));
+  $("planningTotal").textContent=filtered.length;
+  $("planningConfirmed").textContent=filtered.filter(a=>a.status==="Confirmé").length;
+  $("planningCancelled").textContent=filtered.filter(a=>a.status==="Annulé").length;
+  const list=$("planningList");list.innerHTML="";
+  if(!filtered.length){list.innerHTML='<div class="empty">Aucun rendez-vous pour cette date. Supprimez le filtre de date ou choisissez une autre journée.</div>';return}
+  filtered.forEach(a=>{
+    const row=document.createElement("div");row.className="data-row";
+    const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+    title.textContent=a.hour+" · "+a.patient;sub.textContent=dateLabel(a.date)+(a.reason?" · Motif : "+a.reason:"")+" · "+a.email;info.append(title,sub);
+    const badge=document.createElement("span");badge.className="status"+(a.status==="Annulé"?" cancelled":"");badge.textContent=a.status;row.append(info,badge);list.append(row);
+  });
+}
+$("planningDoctor").addEventListener("change",renderPlanning);
+$("planningDate").addEventListener("change",renderPlanning);
+
+// Notifications
+function renderNotifications(){
+  $("notificationCount").textContent=notifications.length;
+  $("notificationUnread").textContent=notifications.filter(n=>!n.read).length;
+  const list=$("notificationList");list.innerHTML="";
+  if(!notifications.length){list.innerHTML='<div class="empty">Aucune notification pour le moment. Une notification sera créée après une réservation ou une annulation.</div>';return}
+  notifications.forEach(n=>{
+    const row=document.createElement("div");row.className="data-row";
+    const info=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+    const isBooking=n.type==="confirmation";
+    title.textContent=isBooking?"Réservation confirmée":"Rendez-vous annulé";
+    sub.textContent=(doctors[n.doctorId]?.name||"Médecin")+" · "+n.patient+" · "+dateLabel(n.date)+" à "+n.hour;
+    info.append(title,sub);
+    const badge=document.createElement("span");badge.className="status"+(!n.read?" unread":"");badge.textContent=n.read?"Lue":"Nouvelle";
+    row.append(info,badge);list.append(row);
+  });
+}
+$("markNotificationsRead").addEventListener("click",()=>{notifications.forEach(n=>n.read=true);saveNotifications();renderNotifications()});
+
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===tab.dataset.tab));
+  if(tab.dataset.tab==="appointments")renderAppointments();
+  if(tab.dataset.tab==="availability")renderAvailability();
+  if(tab.dataset.tab==="planning")renderPlanning();
+  if(tab.dataset.tab==="notifications")renderNotifications();
+}));
+renderDoctor();renderAppointments();renderAvailability();renderPlanning();renderNotifications();
+</script>
+</body>
+</html>
