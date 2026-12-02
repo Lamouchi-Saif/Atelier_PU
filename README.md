@@ -336,6 +336,9 @@ npm run db:seed
 Migrations are explicit; the application does not synchronize the schema automatically. The development seed is disabled when `NODE_ENV=production`.
 
 The seed creates development accounts `admin@example.test`, `doctor@example.test`, and `patient@example.test`. They use the local `SEED_PASSWORD` value.
+The seed only creates missing records; it does not reset existing passwords, appointment states, or availability states. If the example slot is already booked, cancel its appointment if it belongs to the test patient or use another available slot.
+
+The notification read-state migration verifies any pre-existing `readAt` column is nullable `datetime(6)` and skips the `ALTER TABLE` when that exact column already exists.
 
 ### Authentication endpoints
 
@@ -379,6 +382,19 @@ npm start
 
 The backend listens on port 3000 and the frontend development server on port 4200. The patient dashboard connects to doctor search, availability, appointment booking/cancellation, appointment history and notification endpoints. Doctor and administrator workflow pages are still placeholders.
 
+### Manual browser smoke test
+
+After migrations and seeding have completed:
+
+1. Start the backend with `npm run start:dev` from `backend/` and the frontend with `npm start` from `frontend/`.
+2. Open `http://localhost:4200/login` and sign in as `patient@example.test` using the local `SEED_PASSWORD`.
+3. Search for `Family Medicine`. The development seed creates a future slot on **2030-01-15 from 09:00 to 09:30 UTC**. Set **From** to `2030-01-15` and **Through** to `2030-01-16`, select the development doctor, then view and choose the slot. Your browser may display the time in its local timezone.
+4. Confirm the appointment. Verify it appears in the appointment list, then refresh the page to check persistence.
+5. In Notifications, mark the booking notification as read. Delivery status may remain `PENDING` because no delivery worker is implemented.
+6. Cancel the appointment (the seeded slot is more than 24 hours away). Verify it remains in history as cancelled, a cancellation notification appears, and the slot becomes available again.
+
+To manually exercise the duplicate-booking conflict, sign in as the patient in two browser tabs and select the same slot in both before booking. Confirm it in one tab first, then confirm it in the other; the second request should report that the slot is no longer available. Patient access to `/doctor` or `/admin` should redirect to `/patient`. Doctor and administrator dashboards are placeholders, so their full workflows are not yet manually testable in the UI.
+
 ---
 
 ## 📁 Current Repository Structure
@@ -404,7 +420,7 @@ MediRendez-vous/
 | UML diagrams | Available |
 | Angular frontend | Login/session flow and patient doctor search, booking, appointment history, cancellation and notification inbox implemented; doctor/admin dashboards remain placeholders |
 | NestJS backend | Authentication, doctor search, availability, booking, cancellation and recipient-scoped notification APIs implemented |
-| MySQL / TypeORM | Entities, initial schema and seed implemented; booking-integrity was verified against the dev database; notification read-state migration is added and awaits local application |
+| MySQL / TypeORM | Entities, initial schema and seed implemented; booking-integrity was verified against the dev database; apply migrations locally before running the current API |
 | Authentication and authorization | Login, profile, logout, JWT verification, active-account checks, and server-side role guards implemented |
 | Appointment workflows and notifications | Transactional booking/cancellation with history preservation; notification records and read state persisted; delivery worker pending |
 | Automated tests | Backend unit/e2e and frontend unit tests cover core authentication, appointment, availability and patient UI/API behaviors; live MySQL integration coverage remains pending |

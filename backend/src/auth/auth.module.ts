@@ -22,6 +22,6 @@ import { createJwtModuleOptions } from './jwt.options.js';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtAuthGuard, RolesGuard],
-  exports: [AuthService, JwtAuthGuard, RolesGuard],
+  exports: [AuthService, JwtAuthGuard, RolesGuard, JwtModule, TypeOrmModule],
 })
 export class AuthModule {}
